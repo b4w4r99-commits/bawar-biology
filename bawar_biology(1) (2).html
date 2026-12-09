@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b16">
+<title>باوەر بایلۆجی</title>
+<style>
+:root{--bg:#071b16;--panel:#102820;--panel2:#16362b;--green:#43d39e;--text:#f2fff9;--muted:#b4cfc2;--line:#28513f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#164532 0,#071b16 48%);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+main{width:min(760px,92%);margin:28px auto 60px}.hero,.card{background:rgba(16,40,32,.96);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 12px 35px #0003}
+.hero{text-align:center;padding:30px 20px}.tag{color:var(--green);font-weight:bold;letter-spacing:.5px}.hero h1{font-size:clamp(28px,7vw,42px);margin:8px 0}.hero p{color:var(--muted);margin:0}
+button{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:var(--green);color:#062017;font-weight:bold;cursor:pointer}
+button.secondary{background:#244b3a;color:var(--text);border:1px solid #3c7158}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:14px;margin-bottom:12px}
+.progress{height:8px;background:#244536;border-radius:20px;overflow:hidden;margin:12px 0 18px}.bar{height:100%;width:0;background:var(--green);transition:width .2s}
+.question{font-size:20px;font-weight:bold;margin:10px 0 18px}.answers{display:grid;gap:10px}
+.answer{display:block;width:100%;text-align:right;background:#17382c;color:var(--text);border:1px solid #315d48;padding:13px 15px;border-radius:12px}
+.answer:disabled{cursor:default;opacity:1}.answer.correct{border-color:#43d39e;background:#174c39}.answer.wrong{border-color:#f08b8b;background:#4b2727}
+.feedback{min-height:32px;color:var(--muted);margin:12px 0}.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.result{text-align:center}.score{font-size:42px;color:var(--green);font-weight:bold}.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<div class="tag">سایتێ فێربوونێ</div>
+<h1>ب خێر هاتی بو سایتێ ~ باوەر بایلۆجی</h1>
+<p>تاقیکرنەوەیا بایۆلۆجی – پۆلا ١١ی زانستی</p>
+</section>
+<section class="card" id="quiz">
+<div class="top"><span id="count">پرسیارا ١ لە ١٨</span><span id="score">نمرە: ٠</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="controls"><button class="secondary" id="restart">دەستپێکرنا نوو</button><button id="next" disabled>پرسیارا پاشتر</button></div>
+</section>
+<section class="card result hidden" id="result">
+<h2>تاقیکرنەوە تەواو بوو!</h2><div class="score" id="finalScore"></div>
+<p id="resultText"></p><button id="again">دووبارە تاقی بکەوە</button>
+</section>
+<footer>باوەر بایلۆجی • هەموو ماف پارێزراون</footer>
+</main>
+<script>
+const questions = [
+{q:"دیفیوژن (Diffusion) چییە؟",a:["جوڵەیا ماددەیان ژ شوێنێ چڕییا بلند بۆ شوێنێ چڕییا نزم","جوڵەیا ئاوێ تەنێ","چێبوونا وزەیێ","دابەشبوونا خانەیێ"],c:0,e:"دیفیوژن جوڵەیا ماددەیانە ژ چڕییا بلند بۆ چڕییا نزم."},
+{q:"گرادیەنتا چڕییێ (Concentration gradient) چی دیار دکەت؟",a:["جیاوازییا چڕییێ ل دوو شوێنان","قەبارەیا خانەیێ","ژمارا کرۆمۆسۆمان","پلەیا گەرمیێ تەنێ"],c:0,e:"گرادیەنتا چڕییێ جیاوازییا چڕییێ دناڤبەرا دوو ناڤچەیاندا دیار دکەت."},
+{q:"کەنگێ هاوسەنگی (Equilibrium) چێدبیت؟",a:["کاتێ جوڵەیێ وەستیت تەواو","کاتێ ڕێژەیا چوون و هاتنا ماددەیان یەکسان بیت","کاتێ تەنێ ئاو بجوڵیت","کاتێ خانە بمرێت"],c:1,e:"لە هاوسەنگیێدا جوڵەیا گشتی وەک خۆ دەمینیت، چونکە ڕێژەکان یەکسانن."},
+{q:"ئۆسمۆز (Osmosis) چییە؟",a:["جوڵەیا ئاوێ ل ڕێکا پەردەیێ هەڵبژێرکار","جوڵەیا هەموو پرۆتینان","دروستبوونا شەکرێ","دابەشبوونا هێلکەیێ"],c:0,e:"ئۆسمۆز جوڵەیا ئاوێ ل ڕێکا پەردەیێ نیمچە هەڵبژێرکارە."},
+{q:"مەبەست ژ پەردەیا نیمچە هەڵبژێرکار چییە؟",a:["پەردەیەک کە هەندێک ماددە دێهێلێت تێپەڕن","پەردەیەک کە هیچ شتێ تێپەڕ ناکەت","پەردەیەک کە تەنێ پرۆتین دروست دکەت","پەردەیەک بێ بوون"],c:0,e:"پەردەیا نیمچە هەڵبژێرکار هەندێک ماددە ڕێک ددەت تێپەڕن."},
+{q:"محلولێ Hypotonic ل بەرامبەر خانەیێدا چییە؟",a:["محلولێک کە چڕییا ماددەیێ تێدا نزمترە","محلولێک کە چڕییا ماددەیێ تێدا بلندترە","محلولێک کە هەمان چڕییە","محلولێک بێ ئاو"],c:0,e:"Hypotonic چڕییا ماددەیێ تێدا نزمترە و ئاو دەتوانێت بچیتە ناڤ خانەیێ."},
+{q:"محلولێ Hypertonic چ تایبەتمەندییەک هەیە؟",a:["چڕییا ماددەیێ تێدا بلندترە","چڕییا ماددەیێ تێدا نزمترە","هەمان چڕییە","ئاو تێدا نییە"],c:0,e:"Hypertonic چڕییا ماددەیێ تێدا بلندترە ل بەرامبەر ناڤ خانەیێ."},
+{q:"Isotonic واتە چی؟",a:["چڕییا دوو لایان یەکسانە","چڕییا لایەک بلندترە","چڕییا لایەک نزمترە","ئاو هەرگیز ناجوڵیت"],c:0,e:"Isotonic واتە چڕییا ماددەیان ل هەردوو لایێ پەردەیێ نزیکەی یەکسانە."},
+{q:"فشاری تەرگۆری (Turgor pressure) ل خانەیا گیاھی دا پەیوەندی ب چییە؟",a:["فشاری ناڤەوەی خانە ل سەر دیوارێ خانەیێ","دروستبوونا پرۆتین","جوڵەیا کرۆمۆسۆمان","شکاندنا ڕووناکیێ"],c:0,e:"ئاو کە دچیتە ناڤ خانەیا گیاھی، فشار ل سەر دیوارێ خانەیێ دروست دکەت."},
+{q:"Plasmolysis کەی ڕووددەت؟",a:["کاتێ خانەیا گیاھی ئاوێ ل دەست بدەت","کاتێ خانە ئاوێ زۆر وەربگریت","کاتێ خانە دابەش ببیت","کاتێ خانە گەشە بکەت"],c:0,e:"Plasmolysis ل ئەنجاما دەرچوونا ئاوێ ژ خانەیا گیاھی ڕووددەت."},
+{q:"Cytolysis واتە چی؟",a:["شکاندنا خانەیێ ژبەر چوونا زۆرا ئاوێ","دەرچوونا ماددەیان ژ خانەیێ بە وزە","گواستنەوەیا ئایۆنان","چێبوونا دیوارێ خانەیێ"],c:0,e:"Cytolysis شکاندنا خانەیێیە کە دەتوانێت ژبەر چوونا زۆرا ئاوێ ڕووبدەت."},
+{q:"گواستنەوەیا ئاسانکراو (Facilitated diffusion) چی پێویستە؟",a:["پرۆتینێن پەردەیێ","وزەیا ATP هەمیشە","ڕووناکی","دیوارێ خانەیێ"],c:0,e:"گواستنەوەیا ئاسانکراو بە یارمەتییا پرۆتینێن پەردەیێ ڕووددەت."},
+{q:"Carrier proteins چ کارێ دکەن؟",a:["ماددەیان دپەردەیێدا دگوازنەوە","DNA ددروستکەن","ئاو دپەڕێنن تەنێ","خانە ددروستکەن"],c:0,e:"Carrier proteins بە بەستن و گۆڕینا شێوەی خۆ ماددەیان دگوازنەوە."},
+{q:"Ion channels چی ڕێک ددەن تێپەڕبن؟",a:["ئایۆنەکان","کرۆمۆسۆمەکان","خانە تەواوەکان","هەموو پرۆتینەکان"],c:0,e:"Ion channels ڕێگای تێپەڕبوونا ئایۆنان ل پەردەیێ دابین دکەن."},
+{q:"پەمپا ناڤ-پۆتاسیۆم (Sodium-potassium pump) چی جۆر گواستنەوەیە؟",a:["گواستنەوەیا چالاک","دیفیوژنێ سادە","ئۆسمۆز","گواستنەوەیا بێ پرۆتین"],c:0,e:"پەمپا ناڤ-پۆتاسیۆم گواستنەوەیا چالاکە و وزە بەکاردئینیت."},
+{q:"Endocytosis چییە؟",a:["هێنانا ماددەیان بۆ ناڤ خانەیێ","دەرخستنا ماددەیان ژ خانەیێ","جوڵەیا ئاوێ","دروستبوونا ATP"],c:0,e:"Endocytosis پرۆسەیا وەرگرتنا ماددەیان بۆ ناڤ خانەیێیە."},
+{q:"Phagocytosis چی جۆر Endocytosis ـە؟",a:["وەرگرتنا پارچەیێن گەورە یان خواردن","وەرگرتنا شلەیێ تەنێ","دەرخستنا ماددەیان","گواستنەوەیا ئایۆنان"],c:0,e:"Phagocytosis وەرگرتنا پارچەیێن گەورەیە وەک خواردن."},
+{q:"Exocytosis چییە؟",a:["دەرخستنا ماددەیان ژ خانەیێ","هێنانا ماددەیان بۆ ناڤ خانەیێ","تێپەڕبوونا ئاوێ","جوڵەیا ماددەیان بێ پەردە"],c:0,e:"Exocytosis پرۆسەیا دەرخستنا ماددەیان ژ خانەیێیە."}
+];
+let i=0, score=0, answered=false;
+const $=id=>document.getElementById(id);
+function render(){
+ answered=false; const q=questions[i]; $('count').textContent=`پرسیارا ${i+1} لە ${questions.length}`;$('score').textContent=`نمرە: ${score}`;$('question').textContent=q.q;$('answers').innerHTML='';$('feedback').textContent='';$('next').disabled=true;$('next').textContent=i===questions.length-1?'بینینا ئەنجامان':'پرسیارا پاشتر';$('bar').style.width=(i/questions.length*100)+'%';
+ q.a.forEach((a,n)=>{const b=document.createElement('button');b.className='answer';b.textContent=(n+1)+'. '+a;b.onclick=()=>choose(n);$('answers').appendChild(b)});
+}
+function choose(n){if(answered)return;answered=true;const q=questions[i];[...$('answers').children].forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add('correct');else if(j===n)b.classList.add('wrong')});if(n===q.c){score++;$('feedback').textContent='✓ ڕاستە! '+q.e}else{$('feedback').textContent='✗ ڕاست نییە. '+q.e}$('score').textContent=`نمرە: ${score}`;$('next').disabled=false;$('bar').style.width=((i+1)/questions.length*100)+'%'}
+$('next').onclick=()=>{if(i<questions.length-1){i++;render()}else{$('quiz').classList.add('hidden');$('result').classList.remove('hidden');$('finalScore').textContent=`${score} / ${questions.length}`;$('resultText').textContent=score>=15?'زۆر باشە! بەردەوام بە.':score>=10?'باشە، هەندێک پرسیار دووبارە بخوێنەوە.':'هەوڵ بدە جارێکی تر بخوێنیتەوە و تاقی بکەیتەوە.'}};
+function restart(){i=0;score=0;$('result').classList.add('hidden');$('quiz').classList.remove('hidden');render()}
+$('restart').onclick=restart;$('again').onclick=restart;render();
+</script>
+</body>
+</html>
